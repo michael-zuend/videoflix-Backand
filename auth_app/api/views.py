@@ -1,6 +1,31 @@
-"""Views of the auth app.
+"""Views of the auth app."""
 
-Step 3: RegisterView, ActivateView
-Step 4: LoginView, LogoutView, TokenRefreshView
-Step 5: PasswordResetView, PasswordConfirmView
-"""
+from django.contrib.auth.tokens import default_token_generator
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from auth_app.utils import send_activation_email
+
+from .serializers import RegistrationSerializer
+
+
+class RegisterView(APIView):
+    """Register a new inactive user and send the activation email."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        """Validate the data, create the user and return 201."""
+        serializer = RegistrationSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.save()
+        send_activation_email(user)
+        return Response(
+            {
+                "user": {"id": user.id, "email": user.email},
+                "token": default_token_generator.make_token(user),
+            },
+            status=status.HTTP_201_CREATED,
+        )
