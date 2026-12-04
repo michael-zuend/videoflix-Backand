@@ -1,0 +1,9 @@
+[run]
+omit =
+    env/*
+    venv/*
+    */migrations/*
+    */tests/*
+    manage.py
+    core/asgi.py
+    core/wsgi.py
