@@ -1,6 +1,6 @@
 """Serializers for register, login, password reset and confirm."""
 
-from django.contrib.auth import get_user_model
+from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
@@ -29,3 +29,18 @@ class RegistrationSerializer(serializers.Serializer):
             email=validated_data["email"],
             password=validated_data["password"],
         )
+
+
+class LoginSerializer(serializers.Serializer):
+    """Check email and password of an active user."""
+
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        """Authenticate the user with a generic error message."""
+        user = authenticate(email=attrs["email"], password=attrs["password"])
+        if user is None:
+            raise serializers.ValidationError("Please check your input.")
+        attrs["user"] = user
+        return attrs
