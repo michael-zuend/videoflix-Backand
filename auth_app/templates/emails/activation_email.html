@@ -1,5 +1,20 @@
-<!--
-Step 3: HTML activation email.
-Design: frontend/EmailTemplates_Backend/Designvorlage confirm_email Videoflix.png
-Variables: {{ activation_link }}
--->
+<!DOCTYPE html>
+<html lang="en">
+<body style="margin:0;padding:24px;font-family:Arial,sans-serif;color:#333;">
+  <h1 style="color:#2E3EDF;text-align:center;">VIDEOFLIX</h1>
+  <p>Dear {{ user_email }},</p>
+  <p>Thank you for registering with
+    <span style="color:#2E3EDF;">Videoflix</span>.
+    To complete your registration and verify your email address,
+    please click the link below:</p>
+  <p>
+    <a href="{{ activation_link }}"
+       style="display:inline-block;padding:14px 28px;background:#2E3EDF;
+              color:#fff;text-decoration:none;border-radius:40px;
+              font-weight:bold;">Activate account</a>
+  </p>
+  <p>If you did not create an account with us, please disregard this email.</p>
+  <p>Best regards,</p>
+  <p>Your Videoflix Team.</p>
+</body>
+</html>
