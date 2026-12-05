@@ -7,6 +7,7 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from rest_framework_simplejwt.tokens import RefreshToken
 
 User = get_user_model()
 
@@ -63,4 +64,18 @@ def set_auth_cookie(response, name, value, max_age):
         httponly=True,
         secure=not settings.DEBUG,
         samesite="Lax",
+    )
+
+
+def set_login_cookies(response, user):
+    """Create access and refresh token and set both as cookies."""
+    refresh = RefreshToken.for_user(user)
+    lifetimes = settings.SIMPLE_JWT
+    set_auth_cookie(
+        response, "access_token", str(refresh.access_token),
+        int(lifetimes["ACCESS_TOKEN_LIFETIME"].total_seconds()),
+    )
+    set_auth_cookie(
+        response, "refresh_token", str(refresh),
+        int(lifetimes["REFRESH_TOKEN_LIFETIME"].total_seconds()),
     )
