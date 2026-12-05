@@ -1,9 +1,14 @@
 """Helper functions of the auth app."""
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.contrib.auth.tokens import default_token_generator
-from django.utils.encoding import force_bytes
-from django.utils.http import urlsafe_base64_encode
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
+from django.utils.encoding import force_bytes, force_str
+from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+
+User = get_user_model()
 
 
 def build_activation_url(user):
@@ -14,7 +19,7 @@ def build_activation_url(user):
     return f"{settings.FRONTEND_URL}/{path}?uid={uid}&token={token}"
 
 
-def send_activation_email(user):                              
+def send_activation_email(user):
     """Send the activation email with HTML and text version."""
     url = build_activation_url(user)
     html = render_to_string(
@@ -28,4 +33,21 @@ def send_activation_email(user):
     email.attach_alternative(html, "text/html")
     email.send()
 
-    
+
+def get_user_from_uid(uidb64):
+    """Decode the uid from the link and return the user or None."""
+    try:
+        user_id = force_str(urlsafe_base64_decode(uidb64))
+        return User.objects.get(pk=user_id)
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        return None
+
+
+def activate_user(uidb64, token):
+    """Activate the user if uid and token are valid."""
+    user = get_user_from_uid(uidb64)
+    if user is None or not default_token_generator.check_token(user, token):
+        return False
+    user.is_active = True
+    user.save(update_fields=["is_active"])
+    return True
