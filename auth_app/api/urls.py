@@ -1,7 +1,14 @@
-"""URL routes of the auth app.
+"""URL routes of the auth app."""
 
-register/, activate/<uidb64>/<token>/, login/, logout/, token/refresh/,
-password_reset/, password_confirm/<uidb64>/<token>/
-"""
+from django.urls import path
 
-urlpatterns = []
+from .views import ActivateView, RegisterView
+
+urlpatterns = [
+    path("register/", RegisterView.as_view(), name="register"),
+    path(
+        "activate/<str:uidb64>/<str:token>/",
+        ActivateView.as_view(),
+        name="activate",
+    ),
+]
