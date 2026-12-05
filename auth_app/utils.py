@@ -22,10 +22,10 @@ def build_activation_url(user):
 def send_activation_email(user):
     """Send the activation email with HTML and text version."""
     url = build_activation_url(user)
-    html = render_to_string(                                   # ← ab hier
+    html = render_to_string(
         "emails/activation_email.html",
         {"activation_link": url, "user_email": user.email},
-    )                                                          # ← bis hier
+    )
     email = EmailMultiAlternatives(
         subject="Confirm your email",
         body=f"Activate your account: {url}",
@@ -52,3 +52,15 @@ def activate_user(uidb64, token):
     user.is_active = True
     user.save(update_fields=["is_active"])
     return True
+
+
+def set_auth_cookie(response, name, value, max_age):
+    """Set one JWT as a secure HttpOnly cookie."""
+    response.set_cookie(
+        name,
+        value,
+        max_age=max_age,
+        httponly=True,
+        secure=not settings.DEBUG,
+        samesite="Lax",
+    )
