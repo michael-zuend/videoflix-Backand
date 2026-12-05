@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from .views import ActivateView, RegisterView
+from .views import ActivateView, LoginView, RegisterView
 
 urlpatterns = [
     path("register/", RegisterView.as_view(), name="register"),
@@ -11,4 +11,5 @@ urlpatterns = [
         ActivateView.as_view(),
         name="activate",
     ),
+    path("login/", LoginView.as_view(), name="login"),
 ]
