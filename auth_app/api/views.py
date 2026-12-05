@@ -6,7 +6,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from auth_app.utils import send_activation_email
+from auth_app.utils import activate_user, send_activation_email
 
 from .serializers import RegistrationSerializer
 
@@ -28,4 +28,19 @@ class RegisterView(APIView):
                 "token": default_token_generator.make_token(user),
             },
             status=status.HTTP_201_CREATED,
+        )
+
+
+class ActivateView(APIView):
+    """Activate a user account with uid and token from the email."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request, uidb64, token):
+        """Return 200 when the account was activated, otherwise 400."""
+        if activate_user(uidb64, token):
+            return Response({"message": "Account successfully activated."})
+        return Response(
+            {"message": "Activation failed."},
+            status=status.HTTP_400_BAD_REQUEST,
         )
