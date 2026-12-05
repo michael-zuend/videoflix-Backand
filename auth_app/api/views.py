@@ -6,9 +6,13 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from auth_app.utils import activate_user, send_activation_email
+from auth_app.utils import (
+    activate_user,
+    send_activation_email,
+    set_login_cookies,
+)
 
-from .serializers import RegistrationSerializer
+from .serializers import LoginSerializer, RegistrationSerializer
 
 
 class RegisterView(APIView):
@@ -44,3 +48,21 @@ class ActivateView(APIView):
             {"message": "Activation failed."},
             status=status.HTTP_400_BAD_REQUEST,
         )
+
+
+class LoginView(APIView):
+    """Log in an active user and set the JWT cookies."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        """Check the credentials and return the user data."""
+        serializer = LoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = serializer.validated_data["user"]
+        response = Response({
+            "detail": "Login successful",
+            "user": {"id": user.id, "username": user.email},
+        })
+        set_login_cookies(response, user)
+        return response
