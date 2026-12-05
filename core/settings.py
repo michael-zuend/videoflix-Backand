@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -43,6 +44,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
     "auth_app",
     "video_app",
 ]
@@ -138,3 +140,9 @@ MAILERS = {
 
 # Frontend address, used to build the links in the emails.
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://127.0.0.1:5500")
+
+# JWT lifetimes. The frontend refreshes the access token every 20 minutes.
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
+}
