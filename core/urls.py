@@ -1,12 +1,9 @@
-"""Central URL routing of the Videoflix backend.
-
-Step 1: admin/, the auth routes under api/ and the video routes under api/.
-Step 1: django-rq dashboard under django-rq/ (optional).
-"""
+"""Central URL routing of the Videoflix backend."""
 
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/", include("auth_app.api.urls")),
 ]
