@@ -18,6 +18,7 @@ from .serializers import LoginSerializer, RegistrationSerializer
 class RegisterView(APIView):
     """Register a new inactive user and send the activation email."""
 
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
@@ -38,6 +39,7 @@ class RegisterView(APIView):
 class ActivateView(APIView):
     """Activate a user account with uid and token from the email."""
 
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def get(self, request, uidb64, token):
@@ -53,6 +55,7 @@ class ActivateView(APIView):
 class LoginView(APIView):
     """Log in an active user and set the JWT cookies."""
 
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request):
