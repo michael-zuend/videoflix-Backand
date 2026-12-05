@@ -22,9 +22,10 @@ def build_activation_url(user):
 def send_activation_email(user):
     """Send the activation email with HTML and text version."""
     url = build_activation_url(user)
-    html = render_to_string(
-        "emails/activation_email.html", {"activation_link": url}
-    )
+    html = render_to_string(                                   # ← ab hier
+        "emails/activation_email.html",
+        {"activation_link": url, "user_email": user.email},
+    )                                                          # ← bis hier
     email = EmailMultiAlternatives(
         subject="Confirm your email",
         body=f"Activate your account: {url}",
