@@ -7,6 +7,7 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
 User = get_user_model()
@@ -79,3 +80,17 @@ def set_login_cookies(response, user):
         response, "refresh_token", str(refresh),
         int(lifetimes["REFRESH_TOKEN_LIFETIME"].total_seconds()),
     )
+
+
+def blacklist_refresh_token(raw_token):
+    """Put the refresh token on the blacklist, ignore invalid tokens."""
+    try:
+        RefreshToken(raw_token).blacklist()
+    except TokenError:
+        pass
+
+
+def delete_login_cookies(response):
+    """Remove both JWT cookies from the browser."""
+    response.delete_cookie("access_token", samesite="Lax")
+    response.delete_cookie("refresh_token", samesite="Lax")
