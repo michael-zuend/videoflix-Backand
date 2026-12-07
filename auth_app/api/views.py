@@ -10,7 +10,9 @@ from auth_app.utils import (
     activate_user,
     blacklist_refresh_token,
     delete_login_cookies,
+    refresh_access_token,
     send_activation_email,
+    set_access_cookie,
     set_login_cookies,
 )
 
@@ -95,4 +97,29 @@ class LogoutView(APIView):
         blacklist_refresh_token(raw_token)
         response = Response({"detail": LOGOUT_MESSAGE})
         delete_login_cookies(response)
+        return response
+
+
+class TokenRefreshView(APIView):
+    """Create a new access token cookie from the refresh token cookie."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        """Return 200 with a new access cookie, 400 or 401 on errors."""
+        raw_token = request.COOKIES.get("refresh_token")
+        if raw_token is None:
+            return Response(
+                {"detail": "Refresh token is missing."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        access_token = refresh_access_token(raw_token)
+        if access_token is None:
+            return Response(
+                {"detail": "Invalid refresh token."},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        response = Response({"detail": "Token refreshed"})
+        set_access_cookie(response, access_token)
         return response
