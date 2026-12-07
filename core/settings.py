@@ -146,6 +146,7 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=1),
 }
+
 # Authentication with the JWT cookie, login required by default.
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
@@ -155,3 +156,6 @@ REST_FRAMEWORK = {
         "rest_framework.permissions.IsAuthenticated",
     ],
 }
+
+# Password reset links are valid for 24 hours (as stated in the email).
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 24
