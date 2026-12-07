@@ -6,6 +6,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils.encoding import force_bytes, force_str
+from django.utils.html import strip_tags
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -13,28 +14,47 @@ from rest_framework_simplejwt.tokens import RefreshToken
 User = get_user_model()
 
 
-def build_activation_url(user):
-    """Build the activation URL for the given user."""
+def build_frontend_url(user, page):
+    """Build a frontend link with uid and token for the given page."""
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     token = default_token_generator.make_token(user)
-    path = "pages/auth/activate.html"
+    path = f"pages/auth/{page}"
     return f"{settings.FRONTEND_URL}/{path}?uid={uid}&token={token}"
 
 
-def send_activation_email(user):
-    """Send the activation email with HTML and text version."""
-    url = build_activation_url(user)
-    html = render_to_string(
-        "emails/activation_email.html",
-        {"activation_link": url, "user_email": user.email},
-    )
+def send_html_email(to, subject, template, context):
+    """Send an email with an HTML and a plain text version."""
+    html = render_to_string(template, context)
     email = EmailMultiAlternatives(
-        subject="Confirm your email",
-        body=f"Activate your account: {url}",
-        to=[user.email],
+        subject=subject, body=strip_tags(html), to=[to]
     )
     email.attach_alternative(html, "text/html")
     email.send()
+
+
+def send_activation_email(user):
+    """Send the activation email to a new user."""
+    link = build_frontend_url(user, "activate.html")
+    send_html_email(
+        user.email, "Confirm your email", "emails/activation_email.html",
+        {"activation_link": link, "user_email": user.email},
+    )
+
+
+def send_password_reset_email(user):
+    """Send the password reset email."""
+    link = build_frontend_url(user, "confirm_password.html")
+    send_html_email(
+        user.email, "Reset your Password",
+        "emails/password_reset_email.html", {"reset_link": link},
+    )
+
+
+def request_password_reset(email):
+    """Send a reset email if an active user with this email exists."""
+    user = User.objects.filter(email__iexact=email, is_active=True).first()
+    if user is not None:
+        send_password_reset_email(user)
 
 
 def get_user_from_uid(uidb64):
@@ -46,13 +66,31 @@ def get_user_from_uid(uidb64):
         return None
 
 
-def activate_user(uidb64, token):
-    """Activate the user if uid and token are valid."""
+def get_user_with_valid_token(uidb64, token):
+    """Return the user if uid and token are valid, otherwise None."""
     user = get_user_from_uid(uidb64)
     if user is None or not default_token_generator.check_token(user, token):
+        return None
+    return user
+
+
+def activate_user(uidb64, token):
+    """Activate the user if uid and token are valid."""
+    user = get_user_with_valid_token(uidb64, token)
+    if user is None:
         return False
     user.is_active = True
     user.save(update_fields=["is_active"])
+    return True
+
+
+def reset_password(uidb64, token, new_password):
+    """Set the new password if uid and token are valid."""
+    user = get_user_with_valid_token(uidb64, token)
+    if user is None:
+        return False
+    user.set_password(new_password)
+    user.save(update_fields=["password"])
     return True
 
 
