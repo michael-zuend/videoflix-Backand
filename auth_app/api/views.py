@@ -8,11 +8,18 @@ from rest_framework.views import APIView
 
 from auth_app.utils import (
     activate_user,
+    blacklist_refresh_token,
+    delete_login_cookies,
     send_activation_email,
     set_login_cookies,
 )
 
 from .serializers import LoginSerializer, RegistrationSerializer
+
+LOGOUT_MESSAGE = (
+    "Logout successful! All tokens will be deleted. "
+    "Refresh token is now invalid."
+)
 
 
 class RegisterView(APIView):
@@ -68,4 +75,24 @@ class LoginView(APIView):
             "user": {"id": user.id, "username": user.email},
         })
         set_login_cookies(response, user)
+        return response
+
+
+class LogoutView(APIView):
+    """Log out the user by blacklisting the refresh token."""
+
+    authentication_classes = []
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        """Blacklist the refresh cookie and delete both cookies."""
+        raw_token = request.COOKIES.get("refresh_token")
+        if raw_token is None:
+            return Response(
+                {"detail": "Refresh token is missing."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        blacklist_refresh_token(raw_token)
+        response = Response({"detail": LOGOUT_MESSAGE})
+        delete_login_cookies(response)
         return response
