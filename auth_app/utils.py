@@ -22,12 +22,11 @@ def build_frontend_url(user, page):
     return f"{settings.FRONTEND_URL}/{path}?uid={uid}&token={token}"
 
 
-def send_html_email(to, subject, template, context):
-    """Send an email with an HTML and a plain text version."""
+def send_html_email(to, subject, template, context, link):
+    """Send an email with HTML and a plain text version with the link."""
     html = render_to_string(template, context)
-    email = EmailMultiAlternatives(
-        subject=subject, body=strip_tags(html), to=[to]
-    )
+    text = f"{strip_tags(html).strip()}\n\n{link}"
+    email = EmailMultiAlternatives(subject=subject, body=text, to=[to])
     email.attach_alternative(html, "text/html")
     email.send()
 
@@ -37,7 +36,7 @@ def send_activation_email(user):
     link = build_frontend_url(user, "activate.html")
     send_html_email(
         user.email, "Confirm your email", "emails/activation_email.html",
-        {"activation_link": link, "user_email": user.email},
+        {"activation_link": link, "user_email": user.email}, link,
     )
 
 
@@ -46,7 +45,7 @@ def send_password_reset_email(user):
     link = build_frontend_url(user, "confirm_password.html")
     send_html_email(
         user.email, "Reset your Password",
-        "emails/password_reset_email.html", {"reset_link": link},
+        "emails/password_reset_email.html", {"reset_link": link}, link,
     )
 
 
