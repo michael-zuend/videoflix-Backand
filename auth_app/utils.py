@@ -94,3 +94,20 @@ def delete_login_cookies(response):
     """Remove both JWT cookies from the browser."""
     response.delete_cookie("access_token", samesite="Lax")
     response.delete_cookie("refresh_token", samesite="Lax")
+
+
+def refresh_access_token(raw_token):
+    """Return a new access token, or None if the refresh token is invalid."""
+    try:
+        return str(RefreshToken(raw_token).access_token)
+    except TokenError:
+        return None
+
+
+def set_access_cookie(response, access_token):
+    """Set only the access token cookie (used by the token refresh)."""
+    lifetime = settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"]
+    set_auth_cookie(
+        response, "access_token", access_token,
+        int(lifetime.total_seconds()),
+    )
