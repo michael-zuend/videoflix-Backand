@@ -147,8 +147,10 @@ STORAGES = {
 
 # Email: SMTP with the values from .env. As long as the placeholder
 # smtp.example.com is set, emails are printed to the console.
-EMAIL_HOST = os.environ.get("EMAIL_HOST", default="smtp.example.com")
-USE_CONSOLE_EMAIL = EMAIL_HOST == "smtp.example.com"
+# Lowercase on purpose: Django 6.1 rejects the old EMAIL_HOST setting
+# when MAILERS is defined.
+email_host = os.environ.get("EMAIL_HOST", default="smtp.example.com")
+USE_CONSOLE_EMAIL = email_host == "smtp.example.com"
 DEFAULT_FROM_EMAIL = os.environ.get(
     "DEFAULT_FROM_EMAIL", default="webmaster@localhost"
 )
@@ -164,7 +166,7 @@ else:
         "default": {
             "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
             "OPTIONS": {
-                "host": EMAIL_HOST,
+                "host": email_host,
                 "port": int(os.environ.get("EMAIL_PORT", default=587)),
                 "username": os.environ.get("EMAIL_HOST_USER", default=""),
                 "password": os.environ.get("EMAIL_HOST_PASSWORD", default=""),
