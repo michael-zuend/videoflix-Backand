@@ -1,5 +1,3 @@
-
-
 """Admin configuration for videos (the upload happens here)."""
 
 from django.contrib import admin
