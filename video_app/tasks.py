@@ -26,6 +26,7 @@ def convert_to_hls(source, target_dir, height):
         "ffmpeg", "-y", "-i", source,
         "-vf", f"scale=-2:{height}",
         "-c:v", "libx264", "-c:a", "aac",
+        "-pix_fmt", "yuv420p",
         "-hls_time", "10",
         "-hls_playlist_type", "vod",
         "-hls_segment_filename", str(target_dir / "%03d.ts"),
