@@ -1,7 +1,19 @@
-"""URL routes of the video app.
+"""URL routes of the video API."""
 
-video/, video/<int:movie_id>/<str:resolution>/index.m3u8,
-video/<int:movie_id>/<str:resolution>/<str:segment>/
-"""
+from django.urls import path
 
-urlpatterns = []
+from .views import PlaylistView, SegmentView, VideoListView
+
+urlpatterns = [
+    path("video/", VideoListView.as_view(), name="video-list"),
+    path(
+        "video/<int:movie_id>/<str:resolution>/index.m3u8",
+        PlaylistView.as_view(),
+        name="video-playlist",
+    ),
+    path(
+        "video/<int:movie_id>/<str:resolution>/<str:segment>/",
+        SegmentView.as_view(),
+        name="video-segment",
+    ),
+]
