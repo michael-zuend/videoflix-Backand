@@ -7,14 +7,13 @@ from .managers import UserManager
 
 
 class User(AbstractUser):
-    """Custom user model: users log in with their email address."""
+    """User that logs in with email and is inactive until activation."""
 
-    username = None
     email = models.EmailField(unique=True)
     is_active = models.BooleanField(default=False)
 
     USERNAME_FIELD = "email"
-    REQUIRED_FIELDS = []
+    REQUIRED_FIELDS = ["username"]
 
     objects = UserManager()
 
