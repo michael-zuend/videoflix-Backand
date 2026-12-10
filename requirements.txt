@@ -10,3 +10,4 @@ django-rq==4.2.0
 gunicorn==27.0.1
 whitenoise==6.12.0
 coverage==7.17.3
+rq==3.1.0
